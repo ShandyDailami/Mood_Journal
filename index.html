@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Mood Journal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #111827;
+      color: #F3F4F6;
+    }
+
+    .journal-container {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background-color: #1F2937;
+      border-radius: 1rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    #emotion-wheel-container {
+      cursor: pointer;
+      width: 100%;
+      max-width: 550px;
+      margin: 1.5rem auto;
+    }
+
+    #emotion-wheel-container path {
+      stroke: #1F2937;
+      stroke-width: 2px;
+      transition: opacity 0.2s ease-in-out;
+    }
+
+    #emotion-wheel-container text {
+      fill: rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      text-anchor: middle;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .form-input,
+    .form-textarea {
+      background-color: #374151;
+      border: 1px solid #4B5563;
+      border-radius: 0.5rem;
+      padding: 0.75rem 1rem;
+      color: #F3F4F6;
+      width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: #3B82F6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+    }
+
+    .slider-thumb::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      background: #3B82F6;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .slider-thumb::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      background: #3B82F6;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body class="p-4">
+
+  <div class="journal-container">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-white tracking-tight">Mood Journal</h1>
+      <p class="text-gray-400 mt-2">Reflect on your day and understand your emotional landscape.</p>
+    </div>
+
+    <div class="mb-8">
+      <label for="journal-date" class="block text-lg font-semibold mb-2">1. Select the Date</label>
+      <input type="date" id="journal-date" class="form-input w-full md:w-1/2">
+    </div>
+
+    <div class="mb-8">
+      <h2 class="text-lg font-semibold mb-2 text-center">2. What is your dominant mood today?</h2>
+      <div id="emotion-wheel-container"></div>
+      <p class="text-center text-gray-400 mt-4">Selected Emotion: <span id="selected-emotion-text"
+          class="font-bold text-white">None</span></p>
+    </div>
+
+    <div class="mb-8">
+      <h2 class="text-lg font-semibold mb-4">3. Explore Your Feelings</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label for="trigger" class="block font-medium mb-2">Trigger</label>
+          <textarea id="trigger" class="form-textarea h-40"
+            placeholder="What happened before you felt this way?"></textarea>
+        </div>
+        <div>
+          <label for="thoughts" class="block font-medium mb-2">Thoughts</label>
+          <textarea id="thoughts" class="form-textarea h-40"
+            placeholder="What thoughts are going through your mind?"></textarea>
+        </div>
+        <div>
+          <label for="coping" class="block font-medium mb-2">Coping Mechanism</label>
+          <textarea id="coping" class="form-textarea h-40"
+            placeholder="What did you do to manage these feelings?"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-8">
+      <label for="effectiveness-scale" class="block text-lg font-semibold mb-3">4. How effective was your coping
+        mechanism?</label>
+      <div class="flex items-center gap-4">
+        <span class="font-bold text-xl">1</span>
+        <input type="range" id="effectiveness-scale" min="1" max="10" value="5"
+          class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer slider-thumb">
+        <span class="font-bold text-xl">10</span>
+        <span id="effectiveness-value" class="text-2xl font-bold w-12 text-center">5</span>
+      </div>
+    </div>
+
+    <div class="text-center mt-10">
+      <button id="save-button"
+        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition-all duration-200 flex items-center justify-center mx-auto gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0-0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+          <polyline points="17 21 17 13 7 13 7 21"></polyline>
+          <polyline points="7 3 7 8 15 8"></polyline>
+        </svg>
+        Save Journal Entry
+      </button>
+      <p id="status-message" class="text-gray-400 mt-4 h-5"></p>
+    </div>
+
+  </div>
+
+  <script>
+    const GOOGLE_APPS_CRIPT_URL = 'https://script.google.com/macros/s/AKfycbznMkr2oDQ5Hspj_fBEvrPymBPliP22-UcUhpcklPs/dev'; // <-- PASTE YOUR URL HERE
+
+    let selectedEmotion = null;
+    let selectedPath = null;
+
+    const emotionData = {
+      name: "Emotions",
+      children: [
+        {
+          name: "Happy", color: "#FDE047", children: [
+            { name: "Playful", children: [{ name: "Aroused" }, { name: "Cheeky" }] },
+            { name: "Content", children: [{ name: "Free" }, { name: "Joyful" }] },
+            { name: "Interested", children: [{ name: "Curious" }, { name: "Inquisitive" }] },
+            { name: "Proud", children: [{ name: "Successful" }, { name: "Confident" }] },
+            { name: "Accepted", children: [{ name: "Respected" }, { name: "Valued" }] },
+            { name: "Powerful", children: [{ name: "Courageous" }, { name: "Creative" }] },
+            { name: "Peaceful", children: [{ name: "Loving" }, { name: "Thankful" }] },
+            { name: "Trusting", children: [{ name: "Sensitive" }, { name: "Intimate" }] },
+            { name: "Optimistic", children: [{ name: "Hopeful" }, { name: "Inspired" }] }
+          ]
+        },
+        {
+          name: "Sad", color: "#60A5FA", children: [
+            { name: "Lonely", children: [{ name: "Isolated" }, { name: "Abandoned" }] },
+            { name: "Vulnerable", children: [{ name: "Fragile" }, { name: "Victimized" }] },
+            { name: "Despair", children: [{ name: "Grief" }, { name: "Powerless" }] },
+            { name: "Guilty", children: [{ name: "Remorseful" }, { name: "Ashamed" }] },
+            { name: "Depressed", children: [{ name: "Inferior" }, { name: "Empty" }] },
+            { name: "Hurt", children: [{ name: "Embarrassed" }, { name: "Disappointed" }] }
+          ]
+        },
+        {
+          name: "Disgusted", color: "#A1A1AA", children: [
+            { name: "Disapproving", children: [{ name: "Judgmental" }, { name: "Embarrassed" }] },
+            { name: "Disappointed", children: [{ name: "Appalled" }, { name: "Revolted" }] },
+            { name: "Awful", children: [{ name: "Nauseated" }, { name: "Detestable" }] },
+            { name: "Repelled", children: [{ name: "Horrified" }, { name: "Hesitant" }] }
+          ]
+        },
+        {
+          name: "Angry", color: "#F87171", children: [
+            { name: "Let down", children: [{ name: "Betrayed" }, { name: "Resentful" }] },
+            { name: "Humiliated", children: [{ name: "Disrespected" }, { name: "Ridiculed" }] },
+            { name: "Bitter", children: [{ name: "Indignant" }, { name: "Violated" }] },
+            { name: "Mad", children: [{ name: "Furious" }, { name: "Jealous" }] },
+            { name: "Aggressive", children: [{ name: "Provoked" }, { name: "Hostile" }] },
+            { name: "Frustrated", children: [{ name: "Infuriated" }, { name: "Annoyed" }] },
+            { name: "Distant", children: [{ name: "Withdrawn" }, { name: "Numb" }] },
+            { name: "Critical", children: [{ name: "Skeptical" }, { name: "Dismissive" }] }
+          ]
+        },
+        {
+          name: "Fearful", color: "#FB923C", children: [
+            { name: "Scared", children: [{ name: "Helpless" }, { name: "Frightened" }] },
+            { name: "Anxious", children: [{ name: "Overwhelmed" }, { name: "Worried" }] },
+            { name: "Insecure", children: [{ name: "Inadequate" }, { name: "Inferior" }] },
+            { name: "Weak", children: [{ name: "Worthless" }, { name: "Insignificant" }] },
+            { name: "Rejected", children: [{ name: "Persecuted" }, { name: "Excluded" }] },
+            { name: "Threatened", children: [{ name: "Nervous" }, { name: "Exposed" }] }
+          ]
+        },
+        {
+          name: "Bad", color: "#4ADE80", children: [
+            { name: "Bored", children: [{ name: "Indifferent" }, { name: "Apathetic" }] },
+            { name: "Busy", children: [{ name: "Pressured" }, { name: "Rushed" }] },
+            { name: "Stressed", children: [{ name: "Overwhelmed" }, { name: "Out of control" }] },
+            { name: "Tired", children: [{ name: "Sleepy" }, { name: "Unfocussed" }] }
+          ]
+        },
+        {
+          name: "Surprised", color: "#C084FC", children: [
+            { name: "Startled", children: [{ name: "Shocked" }, { name: "Dismayed" }] },
+            { name: "Confused", children: [{ name: "Disillusioned" }, { name: "Perplexed" }] },
+            { name: "Amazed", children: [{ name: "Astonished" }, { name: "Awe" }] },
+            { name: "Excited", children: [{ name: "Eager" }, { name: "Energetic" }] }
+          ]
+        }
+      ]
+    };
+
+    const width = 550;
+    const radius = width / 2;
+
+    const partition = data => {
+      const root = d3.hierarchy(data)
+        .sum(d => d.children ? 0 : 1)
+        .sort((a, b) => b.value - a.value);
+      return d3.partition()
+        .size([2 * Math.PI, radius])(root);
+    };
+
+    const root = partition(emotionData);
+    root.each((d, i) => d.i = i);
+
+    const arc = d3.arc()
+      .startAngle(d => d.x0)
+      .endAngle(d => d.x1)
+      .padAngle(d => d.depth > 1 ? 0.01 : 0.005)
+      .innerRadius(d => d.y0)
+      .outerRadius(d => d.y1 - 1);
+
+    const svg = d3.select("#emotion-wheel-container").append("svg")
+      .attr("viewBox", [-radius, -radius, width, width])
+      .style("max-width", "100%").style("height", "auto");
+
+    const g = svg.append("g");
+
+    const path = g.selectAll("path")
+      .data(root.descendants().slice(1))
+      .join("path")
+      .attr("d", arc)
+      .style("fill", d => {
+        let sequence = d;
+        while (sequence.depth > 1) { sequence = sequence.parent; }
+        return sequence.data.color;
+      })
+      .style("fill-opacity", d => 0.6 + (d.depth * 0.15))
+      .on("click", handleClick);
+
+    const text = g.selectAll("text")
+      .data(root.descendants().slice(1).filter(d => (d.y1 - d.y0) * (d.x1 - d.x0) > 0.02))
+      .join("text")
+      .attr("transform", function (d) {
+        const x = (d.x0 + d.x1) / 2 * 180 / Math.PI;
+        const y = (d.y0 + d.y1) / 2;
+        const rotate = x - 90;
+        const flip = rotate > 90 ? 180 : 0;
+        return `rotate(${rotate}) translate(${y},0) rotate(${flip})`;
+      })
+      .attr("dy", "0.35em")
+      .text(d => d.data.name)
+      .style("font-size", d => {
+        if (d.depth === 1) return '14px';
+        if (d.depth === 2) return '12px';
+        return '10px';
+      })
+      .style('fill', '#111827');
+
+    function handleClick(event, d) {
+      if (selectedPath) {
+        let sequence = selectedPath.datum();
+        while (sequence && sequence.depth > 0) {
+          d3.select(path.nodes()[sequence.i - 1])
+            .transition().duration(200)
+            .style("fill-opacity", p => 0.6 + (p.depth * 0.15));
+          sequence = sequence.parent;
+        }
+      }
+
+      selectedEmotion = d.data.name;
+      selectedPath = d3.select(this);
+      document.getElementById('selected-emotion-text').textContent = selectedEmotion;
+
+      let sequence = d;
+      while (sequence.depth > 0) {
+        d3.select(path.nodes()[sequence.i - 1])
+          .transition().duration(200)
+          .style("fill-opacity", 1);
+        sequence = sequence.parent;
+      }
+    }
+
+    const journalDate = document.getElementById('journal-date');
+    const effectivenessScale = document.getElementById('effectiveness-scale');
+    const effectivenessValue = document.getElementById('effectiveness-value');
+    const saveButton = document.getElementById('save-button');
+    const statusMessage = document.getElementById('status-message');
+
+    journalDate.valueAsDate = new Date();
+    effectivenessScale.addEventListener('input', () => { effectivenessValue.textContent = effectivenessScale.value; });
+    saveButton.addEventListener('click', saveJournalEntry);
+
+    async function saveJournalEntry() {
+      if (GOOGLE_APPS_CRIPT_URL === '' || GOOGLE_APPS_CRIPT_URL.includes("PASTE YOUR URL HERE")) {
+        statusMessage.textContent = 'Error: Please set the Google Apps Script URL first.';
+        statusMessage.style.color = '#F87171';
+        return;
+      }
+
+      const entry = {
+        date: journalDate.value,
+        emotion: selectedEmotion,
+        trigger: document.getElementById('trigger').value,
+        thoughts: document.getElementById('thoughts').value,
+        coping: document.getElementById('coping').value,
+        effectiveness: effectivenessScale.value,
+      };
+
+      if (!entry.date || !entry.emotion) {
+        statusMessage.textContent = 'Please select a date and an emotion.';
+        statusMessage.style.color = '#FBBF24';
+        return;
+      }
+
+      saveButton.disabled = true;
+      statusMessage.textContent = 'Saving...';
+      statusMessage.style.color = '#60A5FA';
+
+      try {
+        let url = new URL(GOOGLE_APPS_CRIPT_URL);
+        const usp = new URLSearchParams(Object.fromEntries(Object.entries(entry).filter(([_, v]) => v != null)));
+
+        url.search = usp.toString();
+        const response = await fetch(url, {
+          method: 'GET',
+          mode: 'no-cors',
+        });
+        statusMessage.textContent = 'Saved successfully!';
+        statusMessage.style.color = '#34D399';
+
+      } catch (error) {
+        console.error('Error saving entry:', error);
+        statusMessage.textContent = `Error: ${error.message}`;
+        statusMessage.style.color = '#F87171';
+      } finally {
+        saveButton.disabled = false;
+      }
+    }
+  </script>
+</body>
+
+</html>
